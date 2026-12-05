@@ -1,3 +1,38 @@
-.venv
-AGENTS.md
+# Python virtual environments
+.venv/
+venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Environment variables and local configuration
 .env
+.env.*
+!.env.example
+
+# Distribution and packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Database files
+*.sqlite3
+*.db
+
+# IDE and editor settings
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
