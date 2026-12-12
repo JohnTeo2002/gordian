@@ -1,12 +1,20 @@
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from enum import Enum
+from typing import Annotated
 
-from fastapi import FastAPI, status
-from pydantic import BaseModel, Field, model_validator
+from fastapi import FastAPI, HTTPException, status
+from pydantic import (
+    BaseModel,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 app = FastAPI()
 
 goals = []
+
 
 @app.get("/health")
 async def health_check():
@@ -25,14 +33,29 @@ class OccurrenceStatus(Enum):
     completed = "completed"
 
 
+GoalTitle = Annotated[str, StringConstraints(min_length=1, pattern=r"[\s\S]*\S[\s\S]*")]
+
+
 class GoalCreate(BaseModel):
-    title: str
+    title: GoalTitle
     description: str
+
+
+class GoalUpdate(BaseModel):
+    title: GoalTitle | None = None
+    description: str | None = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def reject_null_title(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("title cannot be null")
+        return value
 
 
 class Goal(BaseModel):
     id: int
-    title: str
+    title: GoalTitle
     description: str
     created_at: datetime
     active: bool
@@ -94,7 +117,26 @@ def create_goal(goal_in: GoalCreate):
     return goal
 
 
-@app.get("/goals")
-def get_goal():
+@app.get("/goals", response_model=list[Goal])
+def get_goals():
     return goals
 
+
+@app.get("/goals/{goal_id}", response_model=Goal)
+def get_goal(goal_id: int):
+    for goal in goals:
+        if goal.id == goal_id:
+            return goal
+    raise HTTPException(status_code=404, detail="Goal not found")
+
+
+@app.patch("/goals/{goal_id}", response_model=Goal)
+def update_goal(goal_id: int, goal_in: GoalUpdate):
+    for goal in goals:
+        if goal.id == goal_id:
+            if goal_in.title is not None:
+                goal.title = goal_in.title
+            if goal_in.description is not None:
+                goal.description = goal_in.description
+            return goal
+    raise HTTPException(status_code=404, detail="Goal not found")
