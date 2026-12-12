@@ -188,7 +188,7 @@ Each milestone must produce a working, testable result before progressing.
 
 | Phase | Milestone | Status |
 |---|---|---|
-| 1 | Project setup and requirements | Not started |
+| 1 | Project setup and requirements | Complete |
 | 2 | Domain and data modelling | Not started |
 | 3 | Backend CRUD API | Not started |
 | 4 | Database persistence | Not started |
