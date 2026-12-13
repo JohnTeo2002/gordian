@@ -119,24 +119,44 @@ def create_goal(goal_in: GoalCreate):
 
 @app.get("/goals", response_model=list[Goal])
 def get_goals():
-    return goals
+    return [goal for goal in goals if goal.active]
+
+
+def _find_goal(goal_id: int, *, active_only: bool = True) -> Goal | None:
+    """Return the matching goal from storage, optionally filtering to active goals."""
+    for goal in goals:
+        if active_only and not goal.active:
+            continue
+        if goal.id == goal_id:
+            return goal
+    return None
+
+
+def _get_active_goal_or_404(goal_id: int) -> Goal:
+    """Return an active goal by ID or raise 404 if missing or archived."""
+    goal = _find_goal(goal_id, active_only=True)
+    if goal is None:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    return goal
 
 
 @app.get("/goals/{goal_id}", response_model=Goal)
 def get_goal(goal_id: int):
-    for goal in goals:
-        if goal.id == goal_id:
-            return goal
-    raise HTTPException(status_code=404, detail="Goal not found")
+    return _get_active_goal_or_404(goal_id)
 
 
 @app.patch("/goals/{goal_id}", response_model=Goal)
 def update_goal(goal_id: int, goal_in: GoalUpdate):
-    for goal in goals:
-        if goal.id == goal_id:
-            if goal_in.title is not None:
-                goal.title = goal_in.title
-            if goal_in.description is not None:
-                goal.description = goal_in.description
-            return goal
-    raise HTTPException(status_code=404, detail="Goal not found")
+    goal = _get_active_goal_or_404(goal_id)
+    if goal_in.title is not None:
+        goal.title = goal_in.title
+    if goal_in.description is not None:
+        goal.description = goal_in.description
+    return goal
+
+
+@app.delete("/goals/{goal_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_goal(goal_id: int):
+    goal = _find_goal(goal_id, active_only=False)
+    if goal is not None:
+        goal.active = False
