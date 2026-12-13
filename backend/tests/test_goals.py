@@ -103,6 +103,28 @@ def test_get_goals_with_existing_goals_returns_list_of_goals(client, goal_factor
     assert returned_goals[1].title == goal2.title
 
 
+def test_get_goals_excludes_archived_goals(client, goal_factory):
+    active_goal = goal_factory(goal_id=1, title="Active Goal")
+    archived_goal = goal_factory(goal_id=2, title="Archived Goal")
+    archived_goal.active = False
+
+    response = client.get("/goals")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["id"] == active_goal.id
+    assert data[0]["title"] == "Active Goal"
+
+
+def test_get_goal_by_id_returns_404_for_inactive_goal(client, goal_factory):
+    inactive_goal = goal_factory(goal_id=1, title="Inactive Goal")
+    inactive_goal.active = False
+
+    response = client.get(f"/goals/{inactive_goal.id}")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Goal not found"}
+
 def test_get_goal_by_id_returns_200_for_existent_goal(client, goal_factory):
     goal = goal_factory()
 
@@ -137,7 +159,9 @@ def test_update_goal_title_returns_200(client, goal_factory):
     assert updated_goal.description == goal.description
 
 
-def test_update_goal_with_fields_not_provided_does_not_change_them(client, goal_factory):
+def test_update_goal_with_fields_not_provided_does_not_change_them(
+    client, goal_factory
+):
     goal = goal_factory()
 
     payload = {}
@@ -173,6 +197,16 @@ def test_update_nonexistent_goal_returns_404(client):
     assert response.json() == {"detail": "Goal not found"}
 
 
+def test_update_inactive_goal_returns_404(client, goal_factory):
+    inactive_goal = goal_factory(goal_id=1, title="Inactive Goal")
+    inactive_goal.active = False
+
+    payload = {"title": "Master System Design"}
+    response = client.patch(f"/goals/{inactive_goal.id}", json=payload)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Goal not found"}
+
+
 def test_update_goal_rejects_null_title(client, goal_factory):
     goal = goal_factory()
 
@@ -190,3 +224,29 @@ def test_update_goal_rejects_empty_or_whitespace_only_title(
     response = client.patch(f"/goals/{goal.id}", json={"title": title})
     assert response.status_code == 422
     assert goal.title == "Learn System Design"
+
+
+def test_delete_goal_returns_204_for_nonexistent_goal(client):
+    response = client.delete("/goals/999")
+    assert response.status_code == 204
+
+
+def test_delete_goal_returns_204_for_existent_goal(client, goal_factory):
+    goal = goal_factory()
+
+    response = client.delete(f"/goals/{goal.id}")
+    assert response.status_code == 204
+    assert goals == [goal]
+    assert goal.active is False
+
+
+def test_delete_goal_is_idempotent(client, goal_factory):
+    goal = goal_factory()
+
+    first_response = client.delete(f"/goals/{goal.id}")
+    second_response = client.delete(f"/goals/{goal.id}")
+
+    assert first_response.status_code == 204
+    assert second_response.status_code == 204
+    assert goals == [goal]
+    assert goal.active is False
