@@ -14,6 +14,7 @@ from pydantic import (
 app = FastAPI()
 
 goals = []
+tasks = []
 
 
 @app.get("/health")
@@ -34,6 +35,7 @@ class OccurrenceStatus(Enum):
 
 
 GoalTitle = Annotated[str, StringConstraints(min_length=1, pattern=r"[\s\S]*\S[\s\S]*")]
+TaskTitle = Annotated[str, StringConstraints(min_length=1, pattern=r"[\s\S]*\S[\s\S]*")]
 
 
 class GoalCreate(BaseModel):
@@ -59,6 +61,14 @@ class Goal(BaseModel):
     description: str
     created_at: datetime
     active: bool
+
+
+class TaskCreate(BaseModel):
+    goal_id: int
+    title: TaskTitle
+    priority: int = Field(ge=1, le=3)
+    estimated_min: int = Field(gt=0)
+    recurrence: Recurrence
 
 
 class Task(BaseModel):
@@ -160,3 +170,24 @@ def delete_goal(goal_id: int):
     goal = _find_goal(goal_id, active_only=False)
     if goal is not None:
         goal.active = False
+
+
+@app.post("/tasks", response_model=Task, status_code=status.HTTP_201_CREATED)
+def create_task(task_in: TaskCreate):
+    # Ensure the goal exists and is active before creating the task
+    _get_active_goal_or_404(task_in.goal_id)
+
+    task = Task(
+        id=(tasks[-1].id + 1) if tasks else 1,
+        goal_id=task_in.goal_id,
+        title=task_in.title,
+        priority=task_in.priority,
+        estimated_min=task_in.estimated_min,
+        recurrence=task_in.recurrence,
+        created_at=datetime.now(timezone.utc),
+        is_active=True,
+    )
+    tasks.append(task)
+    return task
+
+
