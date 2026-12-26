@@ -71,6 +71,14 @@ class TaskCreate(BaseModel):
     recurrence: Recurrence
 
 
+class TaskUpdate(BaseModel):
+    goal_id: int = None
+    title: TaskTitle = None
+    priority: int = Field(default=None, ge=1, le=3)
+    estimated_min: int = Field(default=None, gt=0)
+    recurrence: Recurrence = None
+
+
 class Task(BaseModel):
     id: int
     goal_id: int
@@ -189,5 +197,55 @@ def create_task(task_in: TaskCreate):
     )
     tasks.append(task)
     return task
+
+
+def _is_task_accessible(task: Task) -> bool:
+    return task.is_active and _find_goal(task.goal_id, active_only=True) is not None
+
+
+@app.get("/tasks", response_model=list[Task])
+def get_tasks():
+    return [task for task in tasks if _is_task_accessible(task)]
+
+
+@app.get("/tasks/{task_id}", response_model=Task)
+def get_task(task_id: int):
+    for task in tasks:
+        if task.id == task_id and _is_task_accessible(task):
+            return task
+    raise HTTPException(status_code=404, detail="Task not found")
+
+
+@app.get("/goals/{goal_id}/tasks", response_model=list[Task])
+def get_tasks_for_goal(goal_id: int):
+    _get_active_goal_or_404(goal_id)
+    return [task for task in tasks if task.goal_id == goal_id and task.is_active]
+
+
+@app.patch("/tasks/{task_id}", response_model=Task)
+def update_task(task_id: int, task_in: TaskUpdate):
+    for task in tasks:
+        if task.id == task_id and _is_task_accessible(task):
+            if "goal_id" in task_in.model_fields_set:
+                _get_active_goal_or_404(task_in.goal_id)
+                task.goal_id = task_in.goal_id
+            if "title" in task_in.model_fields_set:
+                task.title = task_in.title
+            if "priority" in task_in.model_fields_set:
+                task.priority = task_in.priority
+            if "estimated_min" in task_in.model_fields_set:
+                task.estimated_min = task_in.estimated_min
+            if "recurrence" in task_in.model_fields_set:
+                task.recurrence = task_in.recurrence
+            return task
+    raise HTTPException(status_code=404, detail="Task not found")
+
+
+@app.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(task_id: int):
+    for task in tasks:
+        if task.id == task_id:
+            task.is_active = False
+            return
 
 
