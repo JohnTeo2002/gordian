@@ -203,6 +203,20 @@ def _is_task_accessible(task: Task) -> bool:
     return task.is_active and _find_goal(task.goal_id, active_only=True) is not None
 
 
+def _find_task(task_id: int) -> Task | None:
+    for task in tasks:
+        if task.id == task_id:
+            return task
+    return None
+
+
+def _get_accessible_task_or_404(task_id: int) -> Task:
+    task = _find_task(task_id)
+    if task is None or not _is_task_accessible(task):
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
 @app.get("/tasks", response_model=list[Task])
 def get_tasks():
     return [task for task in tasks if _is_task_accessible(task)]
@@ -210,10 +224,7 @@ def get_tasks():
 
 @app.get("/tasks/{task_id}", response_model=Task)
 def get_task(task_id: int):
-    for task in tasks:
-        if task.id == task_id and _is_task_accessible(task):
-            return task
-    raise HTTPException(status_code=404, detail="Task not found")
+    return _get_accessible_task_or_404(task_id)
 
 
 @app.get("/goals/{goal_id}/tasks", response_model=list[Task])
@@ -224,28 +235,25 @@ def get_tasks_for_goal(goal_id: int):
 
 @app.patch("/tasks/{task_id}", response_model=Task)
 def update_task(task_id: int, task_in: TaskUpdate):
-    for task in tasks:
-        if task.id == task_id and _is_task_accessible(task):
-            if "goal_id" in task_in.model_fields_set:
-                _get_active_goal_or_404(task_in.goal_id)
-                task.goal_id = task_in.goal_id
-            if "title" in task_in.model_fields_set:
-                task.title = task_in.title
-            if "priority" in task_in.model_fields_set:
-                task.priority = task_in.priority
-            if "estimated_min" in task_in.model_fields_set:
-                task.estimated_min = task_in.estimated_min
-            if "recurrence" in task_in.model_fields_set:
-                task.recurrence = task_in.recurrence
-            return task
-    raise HTTPException(status_code=404, detail="Task not found")
+    task = _get_accessible_task_or_404(task_id)
+    if "goal_id" in task_in.model_fields_set:
+        _get_active_goal_or_404(task_in.goal_id)
+        task.goal_id = task_in.goal_id
+    if "title" in task_in.model_fields_set:
+        task.title = task_in.title
+    if "priority" in task_in.model_fields_set:
+        task.priority = task_in.priority
+    if "estimated_min" in task_in.model_fields_set:
+        task.estimated_min = task_in.estimated_min
+    if "recurrence" in task_in.model_fields_set:
+        task.recurrence = task_in.recurrence
+    return task
 
 
 @app.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_task(task_id: int):
-    for task in tasks:
-        if task.id == task_id:
-            task.is_active = False
-            return
+    task = _find_task(task_id)
+    if task is not None:
+        task.is_active = False
 
 
