@@ -498,3 +498,16 @@ def test_delete_task_is_idempotent(client, goal_factory, task_factory):
     assert second_response.status_code == 204
     assert tasks == [task]
     assert task.is_active is False
+
+
+def test_delete_task_with_archived_parent_goal_returns_204_and_deactivates_task(
+    client, goal_factory, task_factory
+):
+    goal = goal_factory()
+    goal.active = False
+    task = task_factory(goal_id=goal.id)
+
+    response = client.delete(f"/tasks/{task.id}")
+
+    assert response.status_code == 204
+    assert task.is_active is False
