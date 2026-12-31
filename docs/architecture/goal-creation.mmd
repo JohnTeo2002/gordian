@@ -1,0 +1,21 @@
+flowchart TD
+    A["POST /goals"] --> B["FastAPI extracts JSON"]
+    B --> C["GoalCreate — Pydantic"]
+    C --> D{"Title valid?"}
+    D -->|"No"| E["422 — Reject request"]
+    D -->|"Yes"| F["Business Logic"]
+    F --> G["Create GoalDB ORM object"]
+    G --> H["session.add(goal)"]
+    H --> I["session.flush()"]
+    I --> J["PostgreSQL INSERT"]
+    J --> K["Database generates ID"]
+    K --> L{"Transaction outcome"}
+    L -->|"Commit"| M["Goal persists"]
+    L -->|"Rollback"| N["Goal not persisted"]
+    M --> O["Goal Response Model"]
+    O --> P["201 Created + JSON"]
+
+    classDef success fill:#d9f2e6,stroke:#438c6c,color:#183f30
+    classDef failure fill:#fbe1df,stroke:#bd605a,color:#632b28
+    class M,P success
+    class E,N failure

@@ -1,0 +1,23 @@
+flowchart TD
+    A["Client / Browser"] -->|"HTTP request"| B["Uvicorn — ASGI Server"]
+    B --> C["FastAPI Router"]
+    C --> D["Pydantic Request Model"]
+    D --> E{"Input valid?"}
+    E -->|"No"| F["422 Validation Error"]
+    E -->|"Yes"| G["Endpoint / Business Logic"]
+    G --> H{"Business rules satisfied?"}
+    H -->|"No"| I["404 / Domain Error"]
+    H -->|"Yes"| J["SQLAlchemy Session"]
+    J --> K["SQLAlchemy ORM Model — GoalDB / TaskDB"]
+    K --> L["psycopg Driver"]
+    L -->|"SQL over TCP"| M["PostgreSQL 18 — Docker Container"]
+    M --> N[("gordian_dev Database")]
+    N --> O[("Docker Volume — gordian_pgdata")]
+    N -->|"Query result"| L
+    L --> J
+    J --> P["Pydantic Response Model"]
+    P --> Q["FastAPI Serializes JSON"]
+    Q -->|"HTTP response"| A
+
+    classDef storage fill:#d9f2e6,stroke:#438c6c,color:#183f30
+    class N,O storage

@@ -154,6 +154,18 @@ The frontend, backend, database, and scheduling engine will have clearly defined
            Relational Database
 ```
 
+### End-to-end architecture
+
+![End-to-end architecture](docs/architecture/end-to-end.svg)
+
+### Completed work and current focus
+
+![Completed work and current focus](docs/architecture/progress.svg)
+
+### Goal creation transaction
+
+![Goal creation transaction](docs/architecture/goal-creation.svg)
+
 ### Architectural Principles
 
 - **Separation of concerns:** Keep UI, business logic, scheduling, and persistence responsibilities distinct.
@@ -189,9 +201,9 @@ Each milestone must produce a working, testable result before progressing.
 | Phase | Milestone | Status |
 |---|---|---|
 | 1 | Project setup and requirements | Complete |
-| 2 | Domain and data modelling | Not started |
-| 3 | Backend CRUD API | Not started |
-| 4 | Database persistence | Not started |
+| 2 | Domain and data modelling | Complete |
+| 3 | Backend CRUD API | Complete |
+| 4 | Database persistence | In progress |
 | 5 | Frontend dashboard | Not started |
 | 6 | Calendar interface | Not started |
 | 7 | Frontend–backend integration | Not started |
