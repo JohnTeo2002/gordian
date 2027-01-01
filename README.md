@@ -387,3 +387,19 @@ The priority is not to build the application as quickly as possible.
 It is to understand how the system works, why architectural decisions are made, how to reason about correctness, and how to build software that can evolve over time.
 
 **Build incrementally. Understand deeply. Test deliberately. Improve continuously.**
+
+## Multi-agent setup (Approach 1)
+
+Parallel coding agents via tmux + workstreams-cli: three lanes (`ws/1`–`ws/3`),
+each an isolated git worktree with its own agent pane, plus a unified monitor TUI.
+
+Quick start:
+
+```bash
+./scripts/agents-up.sh        # start agent panes + 'agents' monitor session
+./scripts/agents-monitor.sh   # dashboard of all lanes
+./scripts/agents-dispatch.sh 1 "your task prompt"   # send work to a lane
+```
+
+Full details — prerequisites, isolation model, tmux shortcuts, teardown,
+troubleshooting — in [docs/multi-agent.md](docs/multi-agent.md).
