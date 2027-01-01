@@ -1,0 +1,26 @@
+flowchart TD
+    A["Phase 1 — FastAPI Foundations"] --> B["GET /health — Uvicorn + ASGI"]
+    B --> C["Phase 2 — Domain Modelling"]
+    C --> D["Goal → Task → ScheduledOccurrence"]
+    D --> E["Acceptance Criteria + Invariants"]
+    E --> F["Phase 3 — CRUD with TDD"]
+    F --> G["Goal CRUD + Task CRUD"]
+    G --> H["Pydantic Validation"]
+    H --> I["Soft Deletion + Idempotency"]
+    I --> J["pytest — 30 Passing Tests"]
+    J --> K["Phase 4 — PostgreSQL Persistence"]
+    K --> L["Docker Setup + Port Conflict Debugging"]
+    L --> M["PostgreSQL 18 + Named Volume"]
+    M --> N["SQL Tables — goals + tasks"]
+    N --> O["PK / FK / CHECK / NOT NULL / DEFAULT"]
+    O --> P["SQLAlchemy Core + psycopg"]
+    P --> Q["Connection Pooling + Engine"]
+    Q --> R["COMMIT vs ROLLBACK Experiments"]
+    R --> S["GoalDB ORM Mapping"]
+    S --> T["Current: Session.add / flush / rollback"]
+    T --> U["Next: Database-backed FastAPI CRUD"]
+
+    classDef complete fill:#d9f2e6,stroke:#438c6c,color:#183f30
+    classDef current fill:#fff0c2,stroke:#b98a23,color:#563d00
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S complete
+    class T current

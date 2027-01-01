@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import (
     BaseModel,
     Field,
@@ -10,6 +10,10 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from sqlalchemy.orm import Session
+
+from backend.database.models import GoalDB
+from backend.database.session import get_db_session
 
 app = FastAPI()
 
@@ -123,16 +127,18 @@ class AC_Per_Occ(BaseModel):
 
 
 @app.post("/goals", response_model=Goal, status_code=status.HTTP_201_CREATED)
-def create_goal(goal_in: GoalCreate):
-    goal = Goal(
-        id=(goals[-1].id + 1) if goals else 1,
+def create_goal(
+    goal_in: GoalCreate,
+    db: Annotated[Session, Depends(get_db_session)],
+):
+    goal = GoalDB(
         title=goal_in.title,
         description=goal_in.description,
-        created_at=datetime.now(timezone.utc),
-        active=True,
     )
-    goals.append(goal)
-    return goal
+    db.add(goal)
+    db.commit()
+    db.refresh(goal)
+    return Goal.model_validate(goal, from_attributes=True)
 
 
 @app.get("/goals", response_model=list[Goal])

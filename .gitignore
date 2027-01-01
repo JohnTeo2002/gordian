@@ -36,3 +36,8 @@ dist/
 
 # macOS
 .DS_Store
+worktrees/
+
+# Local agent orchestration
+agents-*
+.workstreams.yaml

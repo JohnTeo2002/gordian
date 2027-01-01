@@ -154,6 +154,18 @@ The frontend, backend, database, and scheduling engine will have clearly defined
            Relational Database
 ```
 
+### End-to-end architecture
+
+![End-to-end architecture](docs/architecture/end-to-end.svg)
+
+### Completed work and current focus
+
+![Completed work and current focus](docs/architecture/progress.svg)
+
+### Goal creation transaction
+
+![Goal creation transaction](docs/architecture/goal-creation.svg)
+
 ### Architectural Principles
 
 - **Separation of concerns:** Keep UI, business logic, scheduling, and persistence responsibilities distinct.
@@ -189,9 +201,9 @@ Each milestone must produce a working, testable result before progressing.
 | Phase | Milestone | Status |
 |---|---|---|
 | 1 | Project setup and requirements | Complete |
-| 2 | Domain and data modelling | Not started |
-| 3 | Backend CRUD API | Not started |
-| 4 | Database persistence | Not started |
+| 2 | Domain and data modelling | Complete |
+| 3 | Backend CRUD API | Complete |
+| 4 | Database persistence | In progress |
 | 5 | Frontend dashboard | Not started |
 | 6 | Calendar interface | Not started |
 | 7 | Frontend–backend integration | Not started |
@@ -375,3 +387,19 @@ The priority is not to build the application as quickly as possible.
 It is to understand how the system works, why architectural decisions are made, how to reason about correctness, and how to build software that can evolve over time.
 
 **Build incrementally. Understand deeply. Test deliberately. Improve continuously.**
+
+## Multi-agent setup (Approach 1)
+
+Parallel coding agents via tmux + workstreams-cli: three lanes (`ws/1`–`ws/3`),
+each an isolated git worktree with its own agent pane, plus a unified monitor TUI.
+
+Quick start:
+
+```bash
+./scripts/agents-up.sh        # start agent panes + 'agents' monitor session
+./scripts/agents-monitor.sh   # dashboard of all lanes
+./scripts/agents-dispatch.sh 1 "your task prompt"   # send work to a lane
+```
+
+Full details — prerequisites, isolation model, tmux shortcuts, teardown,
+troubleshooting — in [docs/multi-agent.md](docs/multi-agent.md).
